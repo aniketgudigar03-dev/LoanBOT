@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LoanBot AI — Smart Loan Eligibility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<!-- ══ BACKGROUNDS ══ -->
+<canvas id="trailCanvas"></canvas>
+<div class="mesh-bg"></div>
+<div class="grid-overlay"></div>
+<div class="ambient-layer">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+<canvas id="particleCanvas"></canvas>
+<div class="coins-layer" id="coinsLayer"></div>
+<canvas id="confettiCanvas"></canvas>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ══ APP SHELL ══ -->
+<div class="app-shell" id="appShell">
+
+  <!-- ════ HEADER ════ -->
+  <header class="chat-header">
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="bot-avatar-wrap">
+        <div class="bot-avatar-3d" id="botAvatar">
+          <div class="avatar-face front">🏦</div>
+          <div class="avatar-face back">💰</div>
+          <div class="avatar-face left">📊</div>
+          <div class="avatar-face right">✅</div>
+          <div class="avatar-face top">⭐</div>
+          <div class="avatar-face bottom">🎯</div>
+        </div>
+        <div class="avatar-glow"></div>
+        <div class="avatar-ring"></div>
+        <div class="avatar-ping"></div>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">LoanBot <span class="ai-badge">AI</span></div>
+        <div class="brand-status">
+          <span class="status-dot pulse"></span>
+          <span id="statusText">Smart Eligibility Engine · Live</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Dock -->
+    <div class="action-dock">
+      <button id="themeToggleBtn" class="dock-btn" title="Toggle Theme" data-tooltip="Theme">🌙</button>
+      <button id="soundBtn"       class="dock-btn" title="Toggle Sound" data-tooltip="Sound">🔊</button>
+      <button id="fullscreenBtn"  class="dock-btn" title="Fullscreen"   data-tooltip="Fullscreen">⛶</button>
+      <button id="exportBtn"      class="dock-btn" title="Export"       data-tooltip="Export">📥</button>
+      <button id="geminiKeyBtn"   class="dock-btn" title="Gemini API Key" data-tooltip="Gemini AI">✨</button>
+      <button id="helpBtn"        class="dock-btn" title="Help"         data-tooltip="Help">❓</button>
+      <div class="dock-divider"></div>
+      <button id="restartBtn" class="restart-btn">↺ Restart</button>
+    </div>
+
+  </header>
+
+  <!-- ════ PROGRESS STRIP ════ -->
+  <div class="progress-strip">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill">
+        <div class="progress-glow"></div>
+      </div>
+    </div>
+    <span class="progress-label" id="progressLabel">1 / 7</span>
+  </div>
+
+  <!-- ════ STEP RAIL ════ -->
+  <div class="step-rail-wrap">
+    <div class="step-rail" id="stepNodes">
+
+      <div class="step-item" data-step="1">
+        <div class="step-pill">
+          <div class="step-icon">💰</div>
+          <span class="step-name">Income</span>
+        </div>
+        <div class="step-track"><div class="step-track-fill" id="conn-1"></div></div>
+      </div>
+
+      <div class="step-item" data-step="2">
+        <div class="step-pill">
+          <div class="step-icon">🏦</div>
+          <span class="step-name">EMIs</span>
+        </div>
+        <div class="step-track"><div class="step-track-fill" id="conn-2"></div></div>
+      </div>
+
+      <div class="step-item" data-step="3">
+        <div class="step-pill">
+          <div class="step-icon">📋</div>
+          <span class="step-name">Job</span>
+        </div>
+        <div class="step-track"><div class="step-track-fill" id="conn-3"></div></div>
+      </div>
+
+      <div class="step-item" data-step="4">
+        <div class="step-pill">
+          <div class="step-icon">⭐</div>
+          <span class="step-name">Score</span>
+        </div>
+        <div class="step-track"><div class="step-track-fill" id="conn-4"></div></div>
+      </div>
+
+      <div class="step-item" data-step="5">
+        <div class="step-pill">
+          <div class="step-icon">🎯</div>
+          <span class="step-name">Loan</span>
+        </div>
+        <div class="step-track"><div class="step-track-fill" id="conn-5"></div></div>
+      </div>
+
+      <div class="step-item" data-step="6">
+        <div class="step-pill">
+          <div class="step-icon">📅</div>
+          <span class="step-name">Tenure</span>
+        </div>
+        <div class="step-track"><div class="step-track-fill" id="conn-6"></div></div>
+      </div>
+
+      <div class="step-item last" data-step="7">
+        <div class="step-pill">
+          <div class="step-icon">✅</div>
+          <span class="step-name">Result</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════ CHIPS ════ -->
+  <div class="chips-bar" id="chipsBar" style="display:none"></div>
+
+  <!-- ════ VALIDATION HINT ════ -->
+  <div class="val-hint" id="validationHint" style="display:none">
+    <span class="val-hint-dot"></span>
+    <span id="hintText"></span>
+  </div>
+
+  <!-- ════ CHAT WINDOW ════ -->
+  <main class="chat-window" id="chatWindow"></main>
+
+  <!-- ════ TYPING ════ -->
+  <div class="typing-row" id="typingIndicator" style="display:none">
+    <div class="typing-avatar">🏦</div>
+    <div class="typing-bubble">
+      <span class="tw-bar"></span>
+      <span class="tw-bar"></span>
+      <span class="tw-bar"></span>
+      <span class="tw-bar"></span>
+      <span class="tw-bar"></span>
+    </div>
+  </div>
+
+  <!-- ════ LIVE EMI TICKER ════ -->
+  <div class="emi-ticker" id="emiTicker" style="display:none">
+    <div class="ticker-slot">
+      <div class="ticker-ico">📊</div>
+      <div class="ticker-data">
+        <div class="ticker-lbl">Monthly EMI</div>
+        <div class="ticker-val" id="emiTickerVal">—</div>
+      </div>
+    </div>
+    <div class="ticker-line"></div>
+    <div class="ticker-slot">
+      <div class="ticker-ico">💸</div>
+      <div class="ticker-data">
+        <div class="ticker-lbl">Total Interest</div>
+        <div class="ticker-val warn" id="interestTickerVal">—</div>
+      </div>
+    </div>
+    <div class="ticker-line"></div>
+    <div class="ticker-slot">
+      <div class="ticker-ico">📈</div>
+      <div class="ticker-data">
+        <div class="ticker-lbl">Rate p.a.</div>
+        <div class="ticker-val info" id="rateTickerVal">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ INPUT BAR ════ -->
+  <footer class="input-footer">
+    <div class="input-glass" id="inputWrap">
+      <div class="input-prefix">✍️</div>
+      <input type="text" id="userInput" class="user-input"
+        placeholder="Type your answer…" autocomplete="off" maxlength="250"/>
+      <span class="char-counter" id="charCounter"></span>
+    </div>
+    <button id="voiceBtn" class="voice-btn" title="Voice">🎤</button>
+    <button id="sendBtn" class="send-btn" title="Send">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M22 2L11 13M22 2L15 22L11 13M11 13L2 9L22 2" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </footer>
+
+</div><!-- /app-shell -->
+
+<!-- ════ SIDE PANEL ════ -->
+<div class="side-panel" id="sidePanel">
+  <div class="side-panel-hd">
+    <span>📋 Session Summary</span>
+    <button class="sp-close" id="panelClose">✕</button>
+  </div>
+  <div class="side-panel-bd" id="sidePanelBody">
+    <p class="sp-hint">Your data appears here as you chat.</p>
+  </div>
+</div>
+<button class="sp-toggle" id="sidePanelToggle">📋</button>
+
+<!-- ════ MODALS ════ -->
+
+<!-- Compare -->
+<div class="modal-overlay" id="compareModal" style="display:none">
+  <div class="modal">
+    <div class="modal-hd grad-blue"><h3>⚖️ Loan Comparison</h3><button class="modal-x" id="compareClose">✕</button></div>
+    <div class="compare-grid" id="compareGrid"></div>
+  </div>
+</div>
+
+<!-- Amortization -->
+<div class="modal-overlay" id="amortModal" style="display:none">
+  <div class="modal modal-wide">
+    <div class="modal-hd grad-purple"><h3>📆 Repayment Schedule</h3><button class="modal-x" id="amortClose">✕</button></div>
+    <div class="amort-toolbar">
+      <input type="number" id="amortSearch" placeholder="🔍 Jump to month…" min="1"/>
+      <div id="amortSummaryPills" class="amort-pills"></div>
+    </div>
+    <div class="amort-chart-wrap"><canvas id="amortChart"></canvas></div>
+    <div class="amort-table-wrap" id="amortTableWrap"></div>
+  </div>
+</div>
+
+<!-- Credit Score -->
+<div class="modal-overlay" id="scoreModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-hd grad-gold"><h3>⭐ Credit Score</h3><button class="modal-x" id="scoreClose">✕</button></div>
+    <div class="score-gauge-wrap" id="scoreGaugeWrap"></div>
+    <div class="score-tips" id="scoreTips"></div>
+  </div>
+</div>
+
+<!-- Health -->
+<div class="modal-overlay" id="healthModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-hd grad-green"><h3>❤️ Financial Health</h3><button class="modal-x" id="healthClose">✕</button></div>
+    <div class="health-body" id="healthBody"></div>
+  </div>
+</div>
+
+<!-- Prepay -->
+<div class="modal-overlay" id="prepayModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-hd grad-orange"><h3>⚡ Prepayment Simulator</h3><button class="modal-x" id="prepayClose">✕</button></div>
+    <div class="prepay-body" id="prepayBody"></div>
+  </div>
+</div>
+
+<!-- Gemini API Key -->
+<div class="modal-overlay" id="geminiKeyModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-hd grad-purple"><h3>✨ Gemini AI Setup</h3><button class="modal-x" id="geminiKeyClose">✕</button></div>
+    <div class="gemini-modal-body">
+      <p class="gemini-modal-desc">Connect Google Gemini to get live Indian bank interest rate percentages (SBI, HDFC, ICICI, Axis, Kotak, etc.) tailored to your profile.</p>
+      <div class="gemini-status-pill" id="geminiStatusPill">Checking status…</div>
+      <label class="gemini-input-label" for="geminiApiKeyInput">Gemini API Key</label>
+      <input type="password" id="geminiApiKeyInput" class="gemini-key-input" placeholder="AIza..." autocomplete="off"/>
+      <div class="gemini-modal-actions">
+        <button id="saveGeminiKeyBtn" class="action-btn primary">💾 Save &amp; Fetch Bank Rates</button>
+      </div>
+      <p class="gemini-modal-hint">Saved locally to <code>.env</code> on your Flask server. Get a key at Google AI Studio.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Help -->
+<div class="modal-overlay" id="helpModal" style="display:none">
+  <div class="modal modal-sm">
+    <div class="modal-hd grad-blue"><h3>❓ How to Use</h3><button class="modal-x" id="helpClose">✕</button></div>
+    <div class="help-body" id="helpBody"></div>
+  </div>
+</div>
+
+<script src="/static/js/particles.js"></script>
+<script src="/static/js/chat.js"></script>
+</body>
+</html>
